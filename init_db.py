@@ -19,8 +19,8 @@ def init_db():
         full_name TEXT NOT NULL,
         department TEXT NOT NULL
     );
-    CREATE TABLE IF NOT EXISTS transactions (
-        transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE IF NOT EXISTS loans (
+        loan_id INTEGER PRIMARY KEY AUTOINCREMENT,
         asset_id INTEGER NOT NULL,
         borrower_id INTEGER NOT NULL,
         borrow_date TEXT NOT NULL,
