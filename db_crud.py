@@ -70,7 +70,7 @@ def return_asset(loan_id) :
 
 def get_loans() :
     with get_conn() as conn:
-        cursor = conn.cursor()
+        cursor=conn.cursor()
         cursor.execute('''
         SELECT l.loan_id, 
                 a.tag_number, 
