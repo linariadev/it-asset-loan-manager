@@ -11,7 +11,7 @@ def init_db():
         tag_number TEXT UNIQUE NOT NULL,
         name TEXT NOT NULL,
         category TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'Available' CHECK(status IN ('Available', 'Borrowed', 'Maintenance'))
+        status TEXT NOT NULL DEFAULT 'Available' CHECK(status IN ('Available', 'Borrowed', 'Maintenance', 'Disposed'))
     );
     CREATE TABLE IF NOT EXISTS borrowers (
         borrower_id INTEGER PRIMARY KEY AUTOINCREMENT,
