@@ -65,6 +65,26 @@ def get_borrowers() :
         cursor=conn.cursor()
         cursor.execute("SELECT * FROM borrowers")
         return cursor.fetchall()
+    
+def update_borrower(borrower_id, badge_id, full_name, department) :
+    try:
+        with get_conn() as conn:
+            cursor=conn.cursor()
+            cursor.execute("UPDATE borrowers SET badge_id = ?, full_name = ?, department = ? WHERE borrower_id = ?", (badge_id, full_name, department, borrower_id))
+            conn.commit()
+            return True, "Borrower updated successfully!"
+    except sqlite3.IntegrityError:
+        return False, "Error: Badge ID already exists!"
+
+def delete_borrower(borrower_id) :
+    try:
+        with get_conn() as conn:
+            cursor=conn.cursor()
+            cursor.execute("DELETE FROM borrowers WHERE borrower_id = ?", (borrower_id,))
+            conn.commit()
+            return True, "Borrower deleted successfully!"
+    except sqlite3.IntegrityError:
+        return False, "Error: Cannot delete borrower, they are linked to an existing loan record."
 
 def borrow_asset(asset_id, borrower_id, due_date) :
     with get_conn() as conn:
