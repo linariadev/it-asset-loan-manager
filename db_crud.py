@@ -22,6 +22,33 @@ def get_available_assets() :
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM assets WHERE status = 'Available'")  
         return cursor.fetchall()
+    
+
+def update_asset(asset_id, tag_number, name, category, status) :
+    try:
+        with get_conn() as conn:
+            cursor=conn.cursor()
+            cursor.execute("UPDATE assets SET tag_number = ?, name = ?, category = ?, status = ? WHERE asset_id = ?", (tag_number, name, category, status, asset_id))
+            conn.commit()
+            return True, "Asset updated successfully!"
+    except sqlite3.IntegrityError:
+        return False, "Error: Tag number already exists!"
+        
+def delete_asset(asset_id) :
+    try:
+        with get_conn() as conn:
+            cursor=conn.cursor()
+            cursor.execute("DELETE FROM assets WHERE asset_id = ?", (asset_id,))
+            conn.commit()
+            return True, "Asset deleted successfully!"
+    except sqlite3.IntegrityError:
+        return False, "Error: Cannot delete asset, it is linked to an existing loan record."
+    
+def get_active_loan_for_asset(asset_id):
+    with get_conn() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT loan_id FROM loans WHERE asset_id = ? AND return_date IS NULL", (asset_id,))
+        return cursor.fetchone()
 
 def add_borrower(badge_id, full_name, department) :
     try:
@@ -35,7 +62,7 @@ def add_borrower(badge_id, full_name, department) :
 
 def get_borrowers() :
     with get_conn() as conn:
-        cursor = conn.cursor()
+        cursor=conn.cursor()
         cursor.execute("SELECT * FROM borrowers")
         return cursor.fetchall()
 
