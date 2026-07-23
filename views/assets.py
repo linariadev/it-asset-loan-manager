@@ -38,10 +38,10 @@ def show_assets():
                     st.success(msg)
                 else:
                     st.error(msg)
+    
     with tab3:
         st.subheader("Edit Asset")
-        assets=db.get_assets()
-
+        assets = db.get_assets()
         if assets:
             options=[]
             for a in assets:
@@ -53,19 +53,31 @@ def show_assets():
             current_asset=None
             for a in assets:
                 if a[0] == selected_id:
-                    current_asset=a
+                    current_asset = a
+
+            active_loan=db.get_active_loan_for_asset(selected_id)
+
+            if active_loan:
+                st.info("This asset is currently on loan. Status can only be changed by returning it in the Loans tab.")
 
             status=["Available", "Borrowed", "Maintenance", "Disposed"]
-
+            
             with st.form("edit_asset_form"):
                 tag_number=st.text_input("Tag Number *", value=current_asset[1])
                 asset_name=st.text_input("Asset Name *", value=current_asset[2])
                 asset_category=st.text_input("Asset Category *", value=current_asset[3])
-                asset_status=st.selectbox("Status *", status, index=status.index(current_asset[4]))
+                asset_status=st.selectbox(
+                    "Status *", status,
+                    index=status.index(current_asset[4]),
+                    disabled=bool(active_loan)
+                )
                 submit_button=st.form_submit_button("Edit Asset")
 
             if submit_button:
-                success, msg = db.update_asset(selected_id, tag_number, asset_name, asset_category, asset_status)
+                if active_loan:
+                    success, msg = db.update_asset(selected_id, tag_number, asset_name, asset_category, current_asset[4])
+                else:
+                    success, msg = db.update_asset(selected_id, tag_number, asset_name, asset_category, asset_status)
                 if success:
                     st.success(msg)
                 else:
